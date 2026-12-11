@@ -39,6 +39,16 @@ docker run -d -p 8080:8080 -e ADMIN_PIN=원하는번호 -v deskshare-data:/data 
 - **영구 저장소**: `DATA_DIR`이 재시작 후에도 남는 디스크여야 예약이 사라지지 않습니다.
 - 리버스 프록시를 쓰면 `/api/events`(실시간 알림)의 버퍼링을 꺼 주세요 (Nginx: `proxy_buffering off;`).
 
+## Railway에 배포하기
+1. https://railway.com 에 GitHub 계정으로 로그인 (Hobby 플랜, 월 5달러 정도)
+2. New Project → Deploy from GitHub repo → `deskshare-app` 선택 (`railway.json`과 Dockerfile을 자동으로 사용)
+3. 서비스의 Variables에 `ADMIN_PIN` 추가 (관리자 PIN)
+4. 서비스에 Volume 추가, Mount path는 `/data` (예약 DB와 도면 이미지가 여기 저장됨. 없으면 재배포 때 데이터가 사라짐)
+5. Settings → Networking → Generate Domain 으로 https 주소 받기
+6. 이후 main 브랜치에 올라가는 변경은 자동으로 다시 배포됨
+
+서버는 한 대(replica 1)로 운영해야 합니다. DB가 서버 디스크의 SQLite 파일이라 여러 대로 늘리면 예약이 나뉩니다.
+
 ## 설치 방법 (사용자 안내)
 - 안드로이드 크롬: 주소 접속 → 화면 아래 "앱으로 설치" 버튼 또는 메뉴 → "홈 화면에 추가"
 - 아이폰 사파리: 주소 접속 → 공유 버튼 → "홈 화면에 추가"
