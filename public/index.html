@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>데스크셰어 책상 예약</title>
+<meta name="description" content="여러 지역 사무실의 책상을 찾아 기간과 시간으로 예약하는 좌석 공유 앱">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10191e" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="데스크셰어">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="logo"><i></i>데스크셰어</div><span class="offline" id="offline" hidden>오프라인</span>
+  <nav class="tabs" role="tablist">
+    <button class="tab" data-v="find" aria-selected="true">자리 찾기</button>
+    <button class="tab" data-v="mine" aria-selected="false">내 예약<b id="mycnt1">0</b></button>
+    <button class="tab" data-v="edit" aria-selected="false">배치 편집</button>
+  </nav>
+</header>
+
+<section id="v-find" class="wrap">
+  <h1>어디에 앉으시겠어요?</h1>
+  <p class="sub">지역부터 책상까지 고르고, 원하는 기간과 시간에 비어 있는 자리를 바로 예약하세요.</p>
+
+  <div class="filters">
+    <div class="chips" id="regions" role="group" aria-label="지역"></div>
+    <div class="f"><label for="fb">건물</label><select id="fb"></select></div>
+    <div class="f"><label for="ff">층</label><select id="ff"></select></div>
+    <div class="f"><label for="fr">실</label><select id="fr"></select></div>
+    <div class="f"><label for="fq">책상 번호</label><input id="fq" type="search" placeholder="예: 1201-05" autocomplete="off"></div>
+    <div class="f"><label for="fd1">시작일</label><input id="fd1" type="date"></div>
+    <div class="f"><label for="fd2">종료일</label><input id="fd2" type="date"></div>
+    <div class="f"><label for="ft1">시작 시간</label><input id="ft1" type="time" step="60"></div>
+    <div class="f"><label for="ft2">종료 시간</label><input id="ft2" type="time" step="60"></div>
+    <label class="tog span2"><input id="fonly" type="checkbox"> 빈자리만 강조</label>
+  </div>
+
+  
+
+  <div class="main">
+    <div>
+      <div class="sumrow">
+        <h2 id="where"></h2>
+        <div class="count" id="count"></div>
+        <div class="legend">
+          <span><i style="border:1.5px dashed var(--line)"></i>빈자리</span>
+          <span><i style="background:var(--pan);border:1px solid var(--line)"></i>예약됨</span>
+          <span><i style="background:var(--ink)"></i>사용중</span>
+          <span><i style="background:var(--sl)"></i>내 자리</span>
+        </div>
+      </div>
+      <p class="swipe">배치도는 옆으로 밀어서 볼 수 있어요.</p><div class="planwrap"><div class="cv" id="plan"></div></div>
+      <p class="note" id="live">실시간으로 모든 사용자에게 같은 예약 현황이 보여요.</p>
+    </div>
+
+    <aside class="panel" id="panel" aria-live="polite">
+      <button class="sheetx" id="close" aria-label="닫기">✕</button>
+      <div id="pinfo"><p class="empty">배치도에서 책상을 눌러 예약 현황을 확인하세요.</p></div>
+      <form id="bform" hidden>
+        <h3>예약하기</h3>
+        <div class="presets">
+          <button type="button" data-p="now">지금부터 18시까지</button>
+          <button type="button" data-p="tmr">내일 09–18시</button>
+          <button type="button" data-p="week">이번 주 평일</button>
+        </div>
+        <div class="f"><label for="bd1">시작일</label><input id="bd1" type="date" required></div>
+        <div class="f"><label for="bd2">종료일</label><input id="bd2" type="date" required></div>
+        <div class="f"><label for="bt1">시작 시간</label><input id="bt1" type="time" step="60" required></div>
+        <div class="f"><label for="bt2">종료 시간</label><input id="bt2" type="time" step="60" required></div>
+        <p class="msg" id="bmsg"></p>
+        <button class="btn full" type="submit">이 자리 예약</button>
+      </form>
+    </aside>
+  </div>
+</section>
+
+<section id="v-edit" class="wrap" hidden>
+  <h1>좌석 배치 편집</h1>
+  <form class="gate" id="gate" hidden>
+    <p>배치 편집은 관리자만 할 수 있어요. 관리자 PIN을 입력해 주세요.</p>
+    <div class="row"><input id="gpin" type="password" inputmode="numeric" autocomplete="off" placeholder="관리자 PIN" aria-label="관리자 PIN"><button class="btn" type="submit">확인</button></div>
+    <p class="msg" id="gmsg"></p>
+  </form>
+  <div id="edbody">
+  <p class="sub">층마다 실과 책상을 사각형으로 놓고 번호를 매겨요. 나중에 실제 도면 이미지를 바닥에 깔고 그 위에 맞춰 놓으면 돼요.</p>
+  <div class="filters">
+    <div class="f"><label for="eb">건물</label><select id="eb"></select></div>
+    <div class="f"><label for="ef">층</label><select id="ef"></select></div>
+    <div class="f span2"><span class="flabel">사용법</span><p class="help">책상은 끌어서 옮기고, 실은 제목줄을 끌면 안의 책상과 함께 움직여요. 오른쪽 아래 검은 모서리로 실 크기를 바꿔요. 선택한 항목은 방향키로 미세 조정돼요.</p></div>
+  </div>
+  <div class="edmain">
+    <div>
+      <div class="sumrow"><h2 id="ewhere"></h2><div class="count" id="ecount"></div></div>
+      <p class="swipe">배치도는 옆으로 밀어서 볼 수 있어요.</p><div class="planwrap"><div class="cv edit" id="ecv"></div></div>
+    </div>
+    <aside class="tools" id="epanel">
+      <div class="row"><button class="btn sm" data-ea="desk">+ 책상</button><button class="btn sm ghost" data-ea="room">+ 실</button></div>
+      <button class="btn sm alt" data-ea="number">좌석 번호 자동 매기기</button>
+      <p class="help">실 번호와 위에서 아래, 왼쪽에서 오른쪽 순서로 1201-01, 1201-02처럼 매겨요. 예약은 그대로 유지돼요.</p>
+      <div id="esel"><p class="help">책상이나 실을 누르면 여기서 번호와 이름을 바꿀 수 있어요.</p></div>
+      <h3>도면 이미지</h3>
+      <label class="file"><span class="flabel">PNG 또는 JPG를 바닥에 깔기</span><input id="ebg" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      <div class="f"><label for="eop">도면 진하기</label><input id="eop" type="range" min="10" max="100" step="5"></div>
+      <div class="f"><label for="eh">배치도 세로 길이</label><input id="eh" type="range" min="300" max="1400" step="10"></div>
+      <div class="row"><button class="btn sm ghost" data-ea="nobg">도면 지우기</button></div>
+      <p class="help" id="esave">변경 사항은 자동으로 저장돼요.</p>
+      <h3>건물과 층 관리</h3>
+      <div class="row"><button class="btn sm ghost" data-sa="addb">+ 건물</button><button class="btn sm ghost" data-sa="editb">건물 수정</button></div>
+      <div class="row"><button class="btn sm ghost" data-sa="addf">+ 층</button><button class="btn sm ghost" data-sa="editf">층 이름 바꾸기</button></div>
+      <div class="row"><button class="btn sm warn" data-sa="delf">이 층 삭제</button><button class="btn sm warn" data-sa="delb">이 건물 삭제</button></div>
+    </aside>
+  </div>
+  </div>
+</section>
+
+<section id="v-mine" class="wrap mine" hidden>
+  <h1>내 예약</h1>
+  <p class="sub">사용을 마치면 <b>사용 종료</b>를 눌러 주세요. 자리가 바로 빈칸으로 바뀌어 다른 사람이 쓸 수 있어요.</p>
+  <div id="mylist"></div>
+  <div class="prof" id="prof"></div>
+</section>
+
+<nav class="bnav">
+  <button class="tab" data-v="find" aria-selected="true">자리 찾기</button>
+  <button class="tab" data-v="mine" aria-selected="false">내 예약<b id="mycnt2">0</b></button>
+  <button class="tab" data-v="edit" aria-selected="false">배치 편집</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<dialog id="dlg"><form method="dialog" id="dform"><h3 id="dtitle"></h3><div id="dfields"></div><p class="msg" id="dmsg"></p>
+  <div class="row"><button class="btn ghost" value="cancel" formnovalidate>취소</button><button class="btn" value="ok" id="dok">확인</button></div></form></dialog>
+<div class="login" id="login" hidden><form id="lform"><div class="logo"><i></i>데스크셰어</div>
+  <h1>처음 오셨네요</h1><p class="sub">예약할 때 다른 사람에게 보일 이름을 알려 주세요.</p>
+  <div class="f"><label for="lname">이름</label><input id="lname" required maxlength="20" autocomplete="name"></div>
+  <div class="f"><label for="lteam">소속 (선택)</label><input id="lteam" maxlength="30" autocomplete="organization"></div>
+  <p class="msg" id="lmsg"></p><button class="btn full" type="submit">시작하기</button></form></div>
+<button class="install" id="install" hidden>앱으로 설치</button>
+<script src="/app.js" defer></script>
+</body>
+</html>

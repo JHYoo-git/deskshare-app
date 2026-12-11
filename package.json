@@ -1,0 +1,9 @@
+{
+  "name": "deskshare",
+  "version": "1.0.0",
+  "description": "사무실 책상 공유 예약 PWA",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": { "start": "node --disable-warning=ExperimentalWarning server.js", "test": "node --test test/" }
+}
